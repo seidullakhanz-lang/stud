@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<title>Мақта қыз бен Мысық ойыны</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(to right, #ffdde1, #c1f0f6);
+    text-align: center;
+    padding: 20px;
+}
+
+h1 {
+    color: #ff4081;
+}
+
+#game {
+    background: white;
+    padding: 20px;
+    border-radius: 20px;
+    box-shadow: 0 0 15px gray;
+    max-width: 600px;
+    margin: auto;
+    position: relative;
+}
+
+button {
+    padding: 10px 20px;
+    margin: 10px;
+    border: none;
+    border-radius: 12px;
+    background-color: #ff9800;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background-color: #e65100;
+    transform: scale(1.1);
+}
+
+#cat {
+    font-size: 60px;
+    animation: jump 1s infinite alternate;
+}
+
+@keyframes jump {
+    from { transform: translateY(0px); }
+    to { transform: translateY(-15px); }
+}
+
+#score, #timer {
+    font-weight: bold;
+    margin: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🌸 Мақта қыз бен Мысық 🌸</h1>
+
+<div id="score">⭐ Ұпай: 0</div>
+<div id="timer">⏳ Уақыт: 30</div>
+
+<div id="game">
+    <div id="cat">🐱</div>
+    <p id="story"></p>
+    <div id="choices"></div>
+</div>
+
+<script>
+let score = 0;
+let timeLeft = 30;
+let step = 0;
+
+const story = document.getElementById("story");
+const choices = document.getElementById("choices");
+const scoreText = document.getElementById("score");
+const timerText = document.getElementById("timer");
+
+function updateScore(points) {
+    score += points;
+    scoreText.innerHTML = "⭐ Ұпай: " + score;
+}
+
+function startTimer() {
+    const timer = setInterval(() => {
+        timeLeft--;
+        timerText.innerHTML = "⏳ Уақыт: " + timeLeft;
+        if (timeLeft <= 0) {
+            clearInterval(timer);
+            endGame("⏰ Уақыт бітті! Қайта ойнап көр!");
+        }
+    }, 1000);
+}
+
+function nextStep(choice) {
+
+    if (step === 0) {
+        story.innerHTML = "Мысық қатықты төгіп алды. Мақта қыз не істейді?";
+        choices.innerHTML = `
+            <button onclick="nextStep(1)">Ұрысады 😡</button>
+            <button onclick="nextStep(2)">Кешіреді 😊</button>
+        `;
+        step++;
+    }
+
+    else if (step === 1) {
+        if (choice === 2) {
+            updateScore(10);
+            story.innerHTML = "Дұрыс! Мейірімді болу керек 💖 Мысық сиырға барды.";
+        } else {
+            story.innerHTML = "Ұрысу дұрыс емес 😔 Бірақ қатық керек!";
+        }
+        choices.innerHTML = `
+            <button onclick="nextStep(3)">Сиырға бару 🐄</button>
+        `;
+        step++;
+    }
+
+    else if (step === 2) {
+        story.innerHTML = "Сиыр: 'Маған шөп әкел!' деді. Мысық қайда барады?";
+        choices.innerHTML = `
+            <button onclick="nextStep(4)">Шалғынға 🌿</button>
+            <button onclick="nextStep(5)">Үйге 🏠</button>
+        `;
+        step++;
+    }
+
+    else if (step === 3) {
+        if (choice === 4) {
+            updateScore(10);
+            story.innerHTML = "Жарайсың! Шөп әкелді 🌿 Сиыр сүт берді!";
+        } else {
+            story.innerHTML = "Үйге бару дұрыс емес 😅 Қайта көр!";
+            updateScore(-5);
+        }
+
+        choices.innerHTML = `
+            <button onclick="finishGame()">Қатықты апару 🎁</button>
+        `;
+    }
+}
+
+function finishGame() {
+    updateScore(20);
+    endGame("🎉 Құттықтаймыз! Мысық қателігін түзетті! Жалпы ұпай: " + score);
+}
+
+function endGame(message) {
+    story.innerHTML = message;
+    choices.innerHTML = `<button onclick="location.reload()">Қайта ойнау 🔄</button>`;
+}
+
+nextStep();
+startTimer();
+</script>
+
+</body>
+</html>
